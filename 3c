@@ -1,0 +1,25 @@
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class SmartMeterTest {
+
+    @Test
+    void loadingTokenReopensClosedValve() {
+        SmartMeter meter = new SmartMeter("M001", 0);
+        meter.recordConsumption(1);  // should close
+        assertFalse(meter.isValveOpen());
+
+        meter.loadToken(100);
+        assertTrue(meter.isValveOpen());
+        assertEquals(100, meter.getCreditBalance());
+    }
+
+    @Test
+    void consumptionBeyondCreditClosesValve() {
+        SmartMeter meter = new SmartMeter("M002", 50);
+        boolean dispensed = meter.recordConsumption(2);  // 100 UGX cost > 50
+        assertFalse(dispensed);
+        assertEquals(0, meter.getCreditBalance());
+        assertFalse(meter.isValveOpen());
+    }
+}
